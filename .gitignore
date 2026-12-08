@@ -1,0 +1,7 @@
+.venv/
+models/
+.ov_cache/
+*.srt
+*.txt
+__pycache__/
+*.egg-info/
