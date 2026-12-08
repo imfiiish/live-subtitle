@@ -17,18 +17,22 @@ OpenVINO 2026.5 / Wayland + PipeWire.
 ```bash
 cd live-subtitle
 
-# 1) virtualenv (already created; recreate with these two lines)
+# 0) one-shot launcher: creates .venv and installs deps on first run, then
+#    passes every argument straight through to live-subtitle
+./start.sh -l en
+
+# 1) equivalent manual setup (optional)
 uv venv --python 3.12 .venv
 uv sync                     # installs dependencies from pyproject.toml + this package
 
 # 2) list capture sources (default sink / default mic / all monitors)
-.venv/bin/live-subtitle --list-sources
+./start.sh --list-sources
 
 # 3) English subtitles from system audio (default: default sink monitor)
-.venv/bin/live-subtitle -l en
+./start.sh -l en
 
 # microphone input + SRT/TXT output
-.venv/bin/live-subtitle -l en --source mic --srt out.srt --txt out.txt
+./start.sh -l en --source mic --srt out.srt --txt out.txt
 ```
 
 Language defaults follow `$LC_ALL`/`$LANG`: `zh_*` → Chinese text with the `turbo`
@@ -110,7 +114,7 @@ parec (PipeWire/PA)  ──f32le 16k mono──►  Silero VAD (OpenVINO on CPU,
 
 - **Silero VAD instead of an energy gate**: an RMS threshold happily triggers on
   music, fan noise or key clicks, and Whisper then hallucinates confidently
-  ("小辣椒"/"chili pepper" on quiet noise, "生姜"/"ginger" on louder noise).
+  ("chili pepper" on quiet noise, "ginger" on louder noise).
   Silero runs on the CPU in well under 1 ms per 32 ms frame and never steals NPU
   time.
 - **One decode thread, latest-wins drafts**: the NPU gains nothing from concurrent
@@ -124,7 +128,7 @@ parec (PipeWire/PA)  ──f32le 16k mono──►  Silero VAD (OpenVINO on CPU,
 ```bash
 .venv/bin/python -m unittest discover -s tests -v    # 12 cases: VAD, timestamps, text
                                                      # cleanup, model/language/i18n logic
-.venv/bin/live-subtitle -f some.wav --no-partial     # full pipeline on a wav
+./start.sh -f some.wav --no-partial                  # full pipeline on a wav
 ```
 
 ## Troubleshooting
